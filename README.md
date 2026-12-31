@@ -1,12 +1,21 @@
 # Tonga Radio Live — In-Browser Tongan to English Translation
 
-**Live Website:** https://alexjmoore83-spec.github.io/tonga-radio-live/
+> **Live Website (Click to Use):** https://alexjmoore83-spec.github.io/tonga-radio-live/
 
 A **100% static GitHub Pages** web app that streams live Tongan radio and translates spoken (and sung) Tongan into English in real time—with **no backend server** and **no shared API keys**.
 
+![Map of the Kingdom of Tonga](assets/tonga-map.svg)
+
+## How to Get a Free Google AI Studio (Gemini) API Key
+1. Go to **[Google AI Studio API Keys](https://aistudio.google.com/apikey)** and sign in with your Google account.
+2. Click **Create API key** (the free tier works with no credit card required).
+3. Open **[Tonga Radio Live](https://alexjmoore83-spec.github.io/tonga-radio-live/)**.
+4. Keep **Translation Engine** set to **Google Gemini** and **Model ID** set to **`gemini-3.5-flash-lite`** (recommended—fast, free-tier eligible, and accurate on Tongan audio; if a model is ever retired later, click **Fetch Models** to pick another `*-lite` or `flash` model).
+5. Paste your API key into **API Key**, choose a station (e.g., **Kalofiama 'O E 'Amanaki**), and click **Play Radio & Start Live Translation**.
+
 ## Privacy & Bring-Your-Own API Key
 - **Zero API keys in this repository:** No keys are hardcoded or stored on GitHub.
-- **Private to each user:** When a visitor enters their own **Google Gemini** (free tier) or **OpenRouter** API key in the UI, it is saved **only in their own browser's `localStorage`** and sent directly from their browser to the API provider they chose. No other user can see or use your key.
+- **Private to each user:** When a visitor enters their own **Google Gemini** or **OpenRouter** API key in the UI, it is saved **only in their own browser's `localStorage`** and sent directly from their browser to the API provider they chose. No other user can see or use your key.
 
 ## Screenshots
 
