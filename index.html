@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tonga Radio Live — Tongan to English Translation</title>
+  <link rel="stylesheet" href="styles.css?v=18" />
+</head>
+<body>
+  <div class="sci-fi-bg" aria-hidden="true">
+    <div class="grid-overlay"></div>
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+
+  <main class="container">
+    <header class="header glass-panel">
+      <div class="brand-wrap">
+        <div class="tonga-flag-badge" title="Kingdom of Tonga">
+          <svg class="tonga-flag" viewBox="0 0 96 48" xmlns="http://www.w3.org/2000/svg" aria-label="Flag of Tonga">
+            <rect width="96" height="48" rx="4" fill="#C10000" />
+            <rect width="40" height="24" rx="2" fill="#FFFFFF" />
+            <rect x="17" y="4" width="6" height="16" fill="#C10000" />
+            <rect x="12" y="9" width="16" height="6" fill="#C10000" />
+          </svg>
+        </div>
+        <div class="brand">
+          <span class="badge">Static GitHub Pages • No Backend</span>
+          <h1 class="neon-title">
+            <span class="word-tonga">Tonga</span>
+            <span class="word-radio">Radio</span>
+            <span class="word-live">Live</span>
+          </h1>
+          <p class="subtitle">Listen to live Tongan radio with simultaneous English translation</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button type="button" id="themeToggleBtn" class="btn glass-btn small" aria-label="Toggle dark or light theme">
+          <span id="themeIcon">☀️</span>
+          <span id="themeLabel">Light</span>
+        </button>
+        <div class="runtime-pill" id="runtimePill">API Mode Ready</div>
+      </div>
+    </header>
+
+    <section class="card glass-panel player-card">
+      <img
+        src="assets/radio-holo.svg"
+        alt=""
+        aria-hidden="true"
+        class="radio-holo-art"
+      />
+
+      <div class="player-content">
+        <div class="station-row">
+          <label for="stationSelect">Radio Station</label>
+          <select id="stationSelect">
+            <option value="https://stream.zeno.fm/v4kaet5ab1ntv">Kalofiama 'O E 'Amanaki — Tongan Radio (Live)</option>
+            <option value="https://stream.zeno.fm/wnd22q3485quv">Letio Tonga Broadcom 87.5 FM (Live)</option>
+            <option value="https://stream.zeno.fm/s5lkt7qahv2tv">BroadComRadio ONE (Live)</option>
+            <option value="https://stream.zeno.fm/pw558u17t68uv">BroadCom Two (Live)</option>
+            <option value="https://stream.zeno.fm/307eyq3485quv">FM89.1 Station Two (Live)</option>
+            <option value="https://stream.zeno.fm/5mnmpvhbqrhvv">Ekinakiaki (Live)</option>
+            <option value="custom">Custom HTTPS Stream URL...</option>
+          </select>
+        </div>
+
+        <div class="custom-url-row hidden" id="customUrlRow">
+          <input
+            type="url"
+            id="customUrlInput"
+            placeholder="https://stream.example.com/radio.mp3"
+            aria-label="Custom HTTPS stream URL"
+          />
+          <button id="applyCustomUrlBtn" class="btn glass-btn">Use URL</button>
+        </div>
+
+        <div class="provider-grid">
+          <div class="field">
+            <label for="providerSelect">Translation Engine</label>
+            <select id="providerSelect">
+              <option value="gemini">Google Gemini (Free Tier • Best Tongan Accuracy)</option>
+              <option value="openrouter">OpenRouter (Audio-Capable Models)</option>
+              <option value="custom_openai">Custom OpenAI-Compatible (e.g. NVIDIA NIM / Proxy)</option>
+              <option value="local">Local Browser ONNX (Experimental)</option>
+            </select>
+          </div>
+
+          <div class="field" id="apiKeyField">
+            <label for="apiKeyInput">API Key <span class="muted-note">(saved locally in browser)</span></label>
+            <div class="key-row">
+              <input
+                type="password"
+                id="apiKeyInput"
+                placeholder="Paste your Gemini or OpenRouter API key"
+                autocomplete="off"
+              />
+              <button type="button" id="toggleKeyBtn" class="btn glass-btn small">Show</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="provider-extra hidden" id="providerExtra">
+          <div class="field" id="endpointField">
+            <label for="endpointInput">Chat Completions Endpoint URL</label>
+            <input
+              type="url"
+              id="endpointInput"
+              value="https://integrate.api.nvidia.com/v1/chat/completions"
+            />
+            <p class="hint">Note: NVIDIA NIM often blocks direct browser CORS unless routed through your own CORS proxy. Gemini and OpenRouter work directly from GitHub Pages.</p>
+          </div>
+          <div class="field" id="apiModelField">
+            <label for="apiModelInput">Model ID</label>
+            <div class="key-row">
+              <input type="text" id="apiModelInput" value="gemini-3.5-flash-lite" />
+              <button type="button" id="fetchModelsBtn" class="btn glass-btn small">Fetch Models</button>
+            </div>
+            <select id="fetchedModelsSelect" class="hidden" aria-label="Available models"></select>
+          </div>
+        </div>
+
+        <div class="controls-row">
+          <button id="playBtn" class="btn primary neon-play">
+            <span class="icon" id="playIcon">▶</span>
+            <span id="playLabel">Play Radio &amp; Start Live Translation</span>
+          </button>
+          <div class="volume-wrap">
+            <label for="volumeSlider">Vol</label>
+            <input type="range" id="volumeSlider" min="0" max="1" step="0.05" value="0.9" />
+          </div>
+        </div>
+
+        <canvas id="visualizer" width="760" height="58" aria-label="Audio level visualizer"></canvas>
+
+        <audio id="radioAudio" crossorigin="anonymous" preload="none"></audio>
+
+        <div class="status-bar">
+          <span class="status-dot" id="statusDot"></span>
+          <span id="statusText">Idle — enter your free Gemini or OpenRouter API key and click Play.</span>
+        </div>
+
+        <div class="progress-wrap hidden" id="progressWrap">
+          <div class="progress-label">
+            <span id="progressFile">Loading model...</span>
+            <span id="progressPct">0%</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="progressFill"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card glass-panel captions-card">
+      <div class="captions-header">
+        <h2>Live English Translation</h2>
+        <div class="captions-actions">
+          <label class="toggle">
+            <input type="checkbox" id="showTonganToggle" checked />
+            <span>Show Tongan text</span>
+          </label>
+          <button id="saveTxtBtn" class="btn glass-btn small">Save .txt</button>
+          <button id="clearBtn" class="btn glass-btn small">Clear</button>
+        </div>
+      </div>
+
+      <div id="captionsList" class="captions-list">
+        <div class="empty-state">
+          Translated English captions will appear here as Tongan speech is detected.
+        </div>
+      </div>
+    </section>
+
+    <details class="card glass-panel settings-card">
+      <summary>Local ONNX Settings &amp; Direct Tongan → English Tester</summary>
+      <div class="settings-body">
+        <div class="field">
+          <label for="asrModelInput">Local Tongan ASR Model (ONNX / Hugging Face ID or local path)</label>
+          <input
+            type="text"
+            id="asrModelInput"
+            value="./models/whisper-small-tonga-onnx"
+          />
+        </div>
+
+        <div class="field">
+          <label for="translatorModelInput">Local Translation Model (ONNX — Tongan → English)</label>
+          <input
+            type="text"
+            id="translatorModelInput"
+            value="./models/opus-mt-to-en-onnx"
+          />
+        </div>
+
+        <div class="tester-box">
+          <label for="testTonganInput">Test Tongan → English Text Translation (Local ONNX)</label>
+          <div class="tester-row">
+            <input
+              type="text"
+              id="testTonganInput"
+              value="Mālō e lelei, ko e ongoongo faka-Puleʻanga ʻeni mei Nukuʻalofa."
+            />
+            <button id="testTranslateBtn" class="btn glass-btn">Translate</button>
+          </div>
+          <div id="testTranslateOutput" class="tester-output"></div>
+        </div>
+      </div>
+    </details>
+  </main>
+
+  <script type="module" src="app.js?v=18"></script>
+</body>
+</html>
